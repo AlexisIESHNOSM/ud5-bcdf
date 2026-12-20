@@ -12,11 +12,50 @@
 
 ### 1.1 Análisis automático
 
+Las tres herramientas se han pasado sobre la versión publicada (https://alexisIESHNOSM.github.io/ud5-bcdf/), antes de tocar el código.
+
 | Herramienta | Errores / alertas | Qué detecta | Captura |
 |---|---|---|---|
-| WAVE | | | capturas/wave-original.png |
-| axe DevTools | | | capturas/axe-original.png |
-| Lighthouse (Accesibilidad) | | | capturas/lighthouse-original.png |
+| WAVE | 2 errores, 3 errores de contraste, 5 alertas | Idioma de la página ausente; botón vacío; 3 textos con contraste muy bajo; 4 alertas de texto alternativo redundante; 1 posible encabezado | capturas/wave-original.png |
+| axe DevTools | 6 incidencias (1 crítica, 5 graves) | Botón sin nombre accesible (`.btn-icono`); contenido enfocable dentro de `aria-hidden="true"` (`.cta`); 3 contrastes insuficientes (3,46:1 y 3,26:1 dos veces); `<html>` sin `lang` | capturas/axe-original.png |
+| Lighthouse (Accesibilidad) | Puntuación: __ / 100 (4 fallos) | Botones sin nombre accesible; `aria-hidden` con descendientes enfocables; contraste insuficiente; `<html>` sin `lang` | capturas/lighthouse-original.png |
+| Lighthouse (SEO) | Puntuación: __ / 100 (1 fallo) | Página bloqueada para la indexación | capturas/lighthouse-seo-original.png |
+
+#### Detalle por herramienta
+
+**WAVE**
+
+| Tipo | Elemento | Nº |
+|---|---|---|
+| Error | Language missing or invalid | 1 |
+| Error | Empty button | 1 |
+| Error de contraste | Very low contrast | 3 |
+| Alerta | Redundant alternative text | 4 |
+| Alerta | Possible heading | 1 |
+
+**axe DevTools**
+
+| Gravedad | Regla | Elemento | Dato |
+|---|---|---|---|
+| Crítica | button-name (4.1.2) | `button.btn-icono` | Botón sin texto, `aria-label` ni `title` |
+| Grave | aria-hidden-focus | `div.cta` con `aria-hidden="true"` | Contiene el enlace «Reserva tu clase de prueba», que sigue recibiendo foco con Tab |
+| Grave | color-contrast (1.4.3) | `.hero > p` «Aprende a tocar a cualquier edad.» | 3,46:1 (#9585ac sobre #45296e, 18,4 px) |
+| Grave | color-contrast (1.4.3) | `p.eslogan` «Music for everyone» | 3,26:1 (#9180a9 sobre #45296e, 18,4 px) |
+| Grave | color-contrast (1.4.3) | `span[lang="en"]` dentro del eslogan | 3,26:1 (mismo texto que el anterior) |
+| Grave | html-has-lang (3.1.1) | `<html>` | Sin atributo `lang` |
+
+**Lighthouse**
+
+- Accesibilidad, fallos: botones sin nombre accesible; elementos `[aria-hidden="true"]` con descendientes enfocables; colores de primer plano y fondo sin contraste suficiente; `<html>` sin atributo `[lang]`.
+- Accesibilidad, elementos "a comprobar manualmente" (10): controles interactivos enfocables con teclado, orden de tabulación lógico, orden visual igual al del DOM, foco no atrapado, foco dirigido al contenido nuevo, landmarks HTML5, contenido fuera de pantalla oculto a tecnologías de apoyo, controles personalizados con etiquetas y con roles ARIA, controles que indican su propósito y estado.
+- SEO, fallo: la página está bloqueada para la indexación. Pendiente (manual): validar los datos estructurados.
+
+#### Observaciones
+
+- Las tres herramientas coinciden en tres problemas: botón sin nombre, contraste insuficiente y falta de `lang`. El `aria-hidden` con contenido enfocable lo detectan axe y Lighthouse, pero no WAVE.
+- Los tres errores de contraste de axe afectan solo a dos textos distintos: el `<span lang="en">` está dentro de `p.eslogan` y comparte color y fondo. Los tres errores de WAVE hay que cruzarlos con estos en la revisión manual.
+- WAVE marca 4 alertas de texto alternativo redundante y 1 posible encabezado. Son alertas, no errores: hay que comprobarlas a mano antes de decidir si son barreras reales o falsos positivos.
+- Lighthouse SEO detecta que la página está bloqueada para la indexación (probablemente una etiqueta `noindex`). A confirmar en la revisión de código.
 
 **Qué no detecta ninguna de las tres:**
 
