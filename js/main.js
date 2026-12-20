@@ -12,5 +12,5 @@ document.querySelector('.formulario').addEventListener('submit',function(e){e.pr
     if(!v){c.setAttribute('aria-invalid','true');c.classList.add('invalido');if(err){err.hidden=false;err.textContent='Error: '+nom+' es obligatorio.';}if(!primero)primero=c;}
     else{c.removeAttribute('aria-invalid');c.classList.remove('invalido');if(err){err.hidden=true;err.textContent='';}}});
   if(primero){primero.focus();}else{f.querySelector('.estado').textContent='Solicitud enviada. Te llamaremos pronto.';f.reset();}});
-setInterval(function(){var f=document.querySelector('.formulario');if(f)f.reset();},90000);
+
 (function(){var b=document.querySelector('.abrir-nl'),d=document.querySelector('dialog.modal');if(b&&d)b.addEventListener('click',function(){d.showModal();});})();
