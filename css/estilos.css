@@ -84,7 +84,7 @@ dialog.modal::backdrop{background:rgba(0,0,0,.55)}
 :focus-visible{outline:3px solid #ffbf47;outline-offset:2px;box-shadow:0 0 0 6px #1a1a1a}
 .rejilla{grid-template-columns:repeat(4,1fr)}
 .pie{grid-template-columns:repeat(3,1fr)}
-.hero p{color:#9585ac}
+
 .nota-legal{color:#757575}
 .tabla-scroll{overflow-x:auto}
 @media (max-width:40rem){.hero h1,.titular{font-size:1.7rem}.cabecera{gap:.8rem}.tabla-precios img{width:64px;height:auto}.pista{width:10rem}main section{padding:2rem 1rem}}
