@@ -14,3 +14,13 @@ document.querySelector('.formulario').addEventListener('submit',function(e){e.pr
   if(primero){primero.focus();}else{f.querySelector('.estado').textContent='Solicitud enviada. Te llamaremos pronto.';f.reset();}});
 
 (function(){var b=document.querySelector('.abrir-nl'),d=document.querySelector('dialog.modal');if(b&&d)b.addEventListener('click',function(){d.showModal();});})();
+(function(){
+  var li=document.querySelector('.con-sub'),b=li.querySelector('.btn-sub');
+  b.addEventListener('click',function(){
+    var o=li.classList.toggle('abierto');
+    b.setAttribute('aria-expanded',String(o));
+  });
+  li.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){li.classList.remove('abierto');b.setAttribute('aria-expanded','false');b.focus();}
+  });
+})();

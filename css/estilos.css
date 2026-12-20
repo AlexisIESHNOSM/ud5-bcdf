@@ -87,3 +87,4 @@ dialog.modal::backdrop{background:rgba(0,0,0,.55)}
 .nota-legal{color:#757575}
 .tabla-scroll{overflow-x:auto}
 @media (max-width:40rem){.hero h1,.titular{font-size:1.7rem}.cabecera{gap:.8rem}.tabla-precios img{width:64px;height:auto}.pista{width:10rem}main section{padding:2rem 1rem}}
+.con-sub.abierto .submenu{display:block}
