@@ -92,73 +92,106 @@ De los 11 hallazgos de accesibilidad, las herramientas automáticas detectaron 4
 
 ## Fase 2 · Correcciones
 
-Sigue este orden y haz **un commit por hallazgo**. No toques los elementos de la tabla de «parecían errores pero están bien».
+Cada hallazgo se ha corregido con su propio commit, trabajando sobre la web de la raíz del repositorio (`original/` no se ha modificado). No se han tocado los elementos que estaban bien: la imagen de «Oferta del mes» sin foco, el `autocomplete` del boletín, el `lang="en"` del eslogan, el botón «Pausar opiniones», los `alt` de la tabla, la imagen separadora y la tabla con scroll. Además hay un commit de formato (`style:`) que ordena el HTML, el CSS y el JS sin cambiar su comportamiento.
 
 ### 2.1 Tabla de commits
 
 | ID | Commit | Qué se cambió |
 |---|---|---|
-| H01 | `fix(H01): ... (2.1.1)` | |
-| H02 | `fix(H02): ... (4.1.2)` | |
-| H03 | `fix(H03): ... (1.3.5)` | |
-| H04 | `fix(H04): ... (1.4.10)` | |
-| H05 | `fix(H05): ... (1.4.12)` | |
-| H06 | `fix(H06): ... (2.2.1)` | |
-| H07 | `fix(H07): ... (4.1.2)` | |
-| H08 | `fix(H08): ... (3.1.1)` | |
-| H09 | `fix(H09): ... (1.4.3)` | |
-| H10 | `fix(H10): ... (1.1.1)` | |
-| H11 | `fix(H11): ... (1.3.1)` | |
+| H08 | `fix(H08): idioma del documento declarado (3.1.1)` | Añadido `lang="es"` a `<html>` |
+| H07 | `fix(H07): nombre accesible en el botón de búsqueda (4.1.2)` | Añadido `aria-label="Buscar"` al botón de la lupa |
+| H02 | `fix(H02): CTA visible para tecnologías de apoyo (4.1.2)` | Eliminado `aria-hidden="true"` del contenedor de la CTA |
+| H03 | `fix(H03): autocomplete en nombre, correo y teléfono (1.3.5)` | Añadido `autocomplete="name"`, `"email"` y `"tel"` a los tres campos |
+| H10 | `fix(H10): alt que describe la oferta (1.1.1)` | El `alt` pasa a recoger el texto de la imagen: «-20 % en clase de prueba. Solo durante marzo. Código: AULA20» |
+| H11 | `fix(H11): títulos de tarjeta como encabezados (1.3.1)` | Los cuatro `div.titulo-tarjeta` pasan a `h3.titulo-tarjeta` |
+| H09 | `fix(H09): contraste suficiente en los textos de la portada (1.4.3)` | Eliminada la regla `.hero p { color: #9585ac }`; el texto vuelve a ser blanco sobre #45296e (11,7:1; 10,7:1 en el eslogan con su opacidad) |
+| H06 | `fix(H06): eliminado el reinicio automático del formulario (2.2.1)` | Eliminado el `setInterval` que vaciaba el formulario cada 90 s |
+| H05 | `fix(H05): tarjetas que crecen con el contenido (1.4.12)` | En `.tarjeta`, `height: 235px; overflow: hidden` pasa a `min-height: 235px` |
+| H04 | `fix(H04): contenido reajustable sin scroll horizontal (1.4.10)` | Eliminados `min-width: 1100px` del `body` y las reglas que forzaban 4 y 3 columnas en `.rejilla` y `.pie` |
+| H01 | `fix(H01): menú Servicios operable con teclado (2.1.1)` | El `<span>` pasa a `<button>` con `aria-expanded` y `aria-controls`; añadidos el CSS y el JS que abren y cierran el submenú con teclado |
 
 ### 2.2 Las 3 correcciones más importantes
 
-#### Corrección 1 (HXX)
+#### Corrección 1 (H01): menú «Servicios» operable con teclado
 
 **Antes:**
 
 ```html
+<li class="con-sub hover-only"><span class="falso-enlace">Servicios ▾</span><ul class="submenu">...</ul></li>
+```
 
+```css
+.hover-only .submenu { display: none; }
+.hover-only:hover .submenu { display: block; }
 ```
 
 **Después:**
 
 ```html
-
+<li class="con-sub hover-only">
+  <button type="button" class="btn-sub" aria-expanded="false" aria-controls="submenu">Servicios ▾</button>
+  <ul class="submenu" id="submenu">...</ul>
+</li>
 ```
 
-**Por qué esta solución:**
+```css
+.con-sub.abierto .submenu { display: block; }
+```
 
-#### Corrección 2 (HXX)
+```js
+(function () {
+  var li = document.querySelector('.con-sub'),
+    b = li.querySelector('.btn-sub');
+  b.addEventListener('click', function () {
+    var o = li.classList.toggle('abierto');
+    b.setAttribute('aria-expanded', String(o));
+  });
+  li.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      li.classList.remove('abierto');
+      b.setAttribute('aria-expanded', 'false');
+      b.focus();
+    }
+  });
+})();
+```
+
+**Por qué esta solución:** he elegido sustituir el `<span>` por un `<button>` nativo porque es el elemento que ya recibe foco con Tab y se activa con Enter y Espacio, sin tener que programar nada de eso. Descarté dejar el `<span>` y añadirle `role="button"` y `tabindex="0"`, porque sería usar ARIA para imitar un botón, y la primera regla de ARIA dice que, si existe un elemento nativo, hay que usarlo. Añadí `aria-expanded` y `aria-controls` porque el HTML no puede decir por sí solo si el menú está abierto ni qué controla. Mantuve el efecto `:hover` para no cambiar el diseño ni el uso con ratón, y programé Esc para cerrar el menú y devolver el foco al botón, de modo que con teclado se pueda salir de él.
+
+#### Corrección 2 (H06): formulario que se vaciaba solo
+
+**Antes:**
+
+```js
+setInterval(function () {
+  var f = document.querySelector('.formulario');
+  if (f) f.reset();
+}, 90000);
+```
+
+**Después:**
+
+```js
+// (código eliminado)
+```
+
+**Por qué esta solución:** he elegido eliminar el temporizador en lugar de avisar o ampliar el tiempo porque no aportaba nada al negocio: solo borraba lo escrito cada 90 s sin avisar. Las otras opciones del criterio 2.2.1 (permitir ajustarlo o ampliarlo con un aviso y un botón) habrían añadido código y nuevos puntos donde fallar solo para mantener una función que nadie necesita. Quitarlo resuelve el problema por completo y no afecta al resto del formulario.
+
+#### Corrección 3 (H11): títulos de las tarjetas como encabezados
 
 **Antes:**
 
 ```html
-
+<li class="tarjeta"><div class="titulo-tarjeta">Grabación en estudio</div> ... </li>
 ```
 
 **Después:**
 
 ```html
-
+<li class="tarjeta"><h3 class="titulo-tarjeta">Grabación en estudio</h3> ... </li>
 ```
 
-**Por qué esta solución:**
-
-#### Corrección 3 (HXX)
-
-**Antes:**
-
-```html
-
-```
-
-**Después:**
-
-```html
-
-```
-
-**Por qué esta solución:**
+**Por qué esta solución:** he elegido `h3` porque es el elemento HTML nativo para un título de tercer nivel, y así quien navega por encabezados con lector de pantalla encuentra los cuatro títulos. Descarté dejar el `div` y añadirle `role="heading"` y `aria-level="3"`, porque es ARIA donde ya existe un elemento nativo. El `h3` encaja en la jerarquía de la página (`h1` en la portada, `h2` en «Servicios» y `h3` en cada tarjeta) sin saltarse niveles. Comprobé en el CSS que la regla de estilo de los títulos ya incluía `.tarjeta h3`, así que el aspecto visual no cambia.
 
 ---
 
