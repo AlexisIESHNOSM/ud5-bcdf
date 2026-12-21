@@ -217,14 +217,31 @@ Todos los análisis se han repetido sobre la versión corregida publicada en htt
 - **axe DevTools:** se ejecutó con el conjunto de reglas WCAG 2.1 AA porque la versión gratuita no permite seleccionar 2.2. Los criterios nuevos de WCAG 2.2 (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7 y 3.3.8) se comprueban a mano en el protocolo manual.
 - **PageSpeed, «No hay datos» de usuarios reales:** es normal en una web nueva y con poco tráfico, no depende del código.
 
+#### Repetición del protocolo manual sobre la web corregida
+
+Las diez pruebas de la fase 1 se han repetido sobre la versión publicada, y no se ha encontrado ninguna barrera.
+
+| # | Prueba | Resultado tras las correcciones | Hallazgo resuelto |
+|---|---|---|---|
+| 1 | Teclado | El menú «Servicios» recibe foco con Tab, se abre con Enter o Espacio, se recorren sus cuatro enlaces y se cierra con Esc | H01 |
+| 2 | Foco | Contorno visible en todos los elementos y orden coherente; la cabecera no tapa el foco | — |
+| 3 | Lector de pantalla (NVDA) | La lupa se anuncia como «Buscar», la imagen de la oferta con su texto y los títulos de las tarjetas aparecen en la lista de encabezados | H02, H07, H10, H11 |
+| 4 | Zoom 200 %, 400 % y 320 px | Sin scroll horizontal y sin pérdida de contenido; la cabecera no tapa el contenido | H04 |
+| 5 | Espaciado de texto | El texto de las tarjetas de «Servicios» cabe y no se corta | H05 |
+| 6 | Contraste | Los textos de la portada son blancos sobre #45296e (11,7:1) | H09 |
+| 7 | Formularios | Nombre, correo y teléfono se autorrellenan; el envío vacío muestra errores en texto | H03 |
+| 8 | Movimiento y tiempo | El formulario conserva lo escrito sin límite de tiempo; el carrusel de opiniones se puede pausar | H06 |
+| 9 | Imágenes | Los `alt` describen lo que muestran y la imagen decorativa mantiene `alt=""` | H10 |
+| 10 | Código | `<html lang="es">`, encabezados `h1` › `h2` › `h3` sin saltos y sin `aria-hidden` sobre contenido enfocable | H02, H08, H11 |
+
 ### 3.2 Matriz de compatibilidad
 
 | Navegador / tecnología | Dispositivo | Teclado | Lector de pantalla | Zoom 200 % | Observaciones |
 |---|---|---|---|---|---|
-| Chrome | Escritorio | | | | |
-| Firefox | Escritorio | | | | |
-| Edge o Safari | Escritorio | | — | | |
-| Navegador móvil o emulación | Móvil 360 px | — | | | |
+| Chrome | Escritorio | OK | NVDA: OK | OK | Protocolo manual completo sin incidencias: menú «Servicios» operable, formulario sin reinicio y cabecera sin tapar el contenido al 400 % |
+| Firefox | Escritorio | OK | NVDA: OK | OK | Protocolo manual repetido sin incidencias: menú «Servicios» operable con Enter y Esc, formulario sin reinicio, lupa anunciada como «Buscar» y títulos de las tarjetas en la lista de encabezados |
+| Edge o Safari | Escritorio | OK | — | OK | Edge. Sin incidencias: menú «Servicios» operable con Enter y Esc, formulario que conserva lo escrito y cabecera sin tapar el contenido al 400 % |
+| Navegador móvil o emulación | Móvil 360 px | — | NVDA: OK (emulación en escritorio); TalkBack y VoiceOver no probados | OK | Emulación de Chrome. Sin scroll horizontal en la página; menú y formulario utilizables. La tabla de precios se desplaza horizontalmente dentro de su propia región (excepción de tablas de datos del criterio 1.4.10) y es operable con teclado |
 
 ---
 
