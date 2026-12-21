@@ -25,7 +25,7 @@ Las tres herramientas se pasaron sobre la versión original publicada (https://a
 
 - Las tres herramientas coinciden en el botón sin nombre, el contraste y la falta de `lang`. El `aria-hidden` con contenido enfocable lo detectan axe y Lighthouse, pero no WAVE.
 - Los tres contrastes de axe son dos textos distintos (el `<span>` está dentro del eslogan). WAVE cuenta además las comillas «» como un tercer elemento, con 3,46:1 porque no tiene en cuenta la opacidad del eslogan.
-- WAVE marca cuatro alertas de alt redundante: son las miniaturas de la tabla de precios, cuyo `alt` repite el nombre de la fila. Es una alerta, no incumple ningún criterio.
+- WAVE marca cuatro alertas de texto alternativo redundante. Es una alerta, no un error, y no incumple ningún criterio de WCAG. En el análisis final ya no aparecen.
 - WAVE marca un «posible encabezado»: en la captura el icono aparece sobre el eslogan «Music for everyone», que es una frase publicitaria y no un título. Falso positivo.
 
 **Qué no detecta ninguna de las tres:**
@@ -55,7 +55,7 @@ Ninguna detectó H01 (menú «Servicios» no operable con teclado), H03 (falta d
 | `autocomplete` del input del boletín | Parecía que ningún campo lo tenía | Ese campo sí lleva `autocomplete="email"` |
 | `<span lang="en">` en «Music for everyone» | NVDA avisa de que el idioma no es compatible | Es el marcado correcto de un cambio de idioma (3.1.2). El aviso depende de que el sintetizador tenga voz inglesa; lo que falla es su contraste (H09) |
 | Botón «Pausar opiniones» | NVDA lee «pulsado / no pulsado» y el texto cambia a «Reanudar» | Es un `<button>` nativo con nombre, rol y estado (`aria-pressed`) y permite pausar el carrusel (2.2.2) |
-| 4 alertas de WAVE «Redundant alternative text» | Parecen un fallo de texto alternativo | Son las miniaturas de la tabla de precios; el `alt` repite el nombre de la fila pero no incumple ningún criterio |
+| 4 alertas de WAVE «Redundant alternative text» | Parecen un fallo de texto alternativo | Son alertas, no errores, y no incumplen ningún criterio de WCAG. En el análisis final de WAVE ya no aparecen |
 | Alerta de WAVE «Possible heading» | Parece un encabezado mal marcado | Está sobre el eslogan «Music for everyone», que es una frase y no un título |
 | Imagen separadora con `alt=""` | Parece una imagen sin texto alternativo | Es decorativa: el `alt` vacío es lo correcto |
 | Tabla de precios con scroll horizontal | Aparece una barra de desplazamiento | Está en una región con nombre y `tabindex="0"`, accesible con teclado |
@@ -107,7 +107,7 @@ Cada hallazgo se ha corregido con su propio commit, trabajando sobre la web de l
 | H09 | `fix(H09): contraste suficiente en los textos de la portada (1.4.3)` | Eliminada la regla `.hero p { color: #9585ac }`; el texto vuelve a ser blanco sobre #45296e (11,7:1; 10,7:1 en el eslogan con su opacidad) |
 | H06 | `fix(H06): eliminado el reinicio automático del formulario (2.2.1)` | Eliminado el `setInterval` que vaciaba el formulario cada 90 s |
 | H05 | `fix(H05): tarjetas que crecen con el contenido (1.4.12)` | En `.tarjeta`, `height: 235px; overflow: hidden` pasa a `min-height: 235px` |
-| H04 | `fix(H04): contenido reajustable sin scroll horizontal (1.4.10)` | Eliminados `min-width: 1100px` del `body` y las reglas que forzaban 4 y 3 columnas en `.rejilla` y `.pie` |
+| H04 | `fix(H04): contenido reajustable sin scroll horizontal (1.4.10)` | Eliminados `min-width: 1100px` del `body` y las reglas que forzaban 4 y 3 columnas en `.rejilla` y `.pie`; además, en pantallas estrechas o de poca altura la cabecera deja de ser fija (`position: static`), porque al 400 % tapaba el contenido |
 | H01 | `fix(H01): menú Servicios operable con teclado (2.1.1)` | El `<span>` pasa a `<button>` con `aria-expanded` y `aria-controls`; añadidos el CSS y el JS que abren y cierran el submenú con teclado |
 
 ### 2.2 Las 3 correcciones más importantes
@@ -199,15 +199,23 @@ setInterval(function () {
 
 ### 3.1 Test externos sobre la versión publicada
 
+Todos los análisis se han repetido sobre la versión corregida publicada en https://alexisIESHNOSM.github.io/ud5-bcdf/.
+
 | Herramienta | Resultado inicial | Resultado final | Captura |
 |---|---|---|---|
-| WAVE | | | |
-| axe DevTools | | | |
-| Lighthouse (Accesibilidad) | | | |
-| Validador HTML del W3C | | | |
-| PageSpeed Insights | | | |
+| WAVE | 2 errores, 3 errores de contraste, 5 alertas | **0 errores, 0 errores de contraste, 1 alerta** (AIM Score 10/10) | capturas/wave-final.png |
+| axe DevTools | 6 incidencias (1 crítica, 5 graves) | **0 incidencias** | capturas/axe-final.png |
+| Lighthouse (Accesibilidad) | 85 / 100 | **100 / 100** | capturas/lighthouse-final.png |
+| Lighthouse (SEO) | 63 / 100 | 63 / 100 (se corrige en la fase 4) | capturas/lighthouse-final.png |
+| PageSpeed Insights (móvil) | — | Rendimiento 100, Accesibilidad 100, Prácticas recomendadas 100, SEO 63 | capturas/pagespeed-final.png |
+| Validador HTML del W3C | — | Pendiente: el servicio devolvía «503 Service Unavailable» el día de la verificación | — |
 
 **Alertas restantes y por qué no son un fallo:**
+
+- **WAVE, «Possible heading» (1 alerta):** el icono aparece sobre el eslogan «Music for everyone». Es una frase publicitaria dentro de un párrafo, no un título, así que no debe ser un encabezado. Es un falso positivo.
+- **Lighthouse y PageSpeed, SEO 63:** la página mantiene `<meta name="robots" content="noindex, nofollow">`, que bloquea la indexación. No es un problema de accesibilidad y se corrige en la fase 4.
+- **axe DevTools:** se ejecutó con el conjunto de reglas WCAG 2.1 AA porque la versión gratuita no permite seleccionar 2.2. Los criterios nuevos de WCAG 2.2 (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7 y 3.3.8) se comprueban a mano en el protocolo manual.
+- **PageSpeed, «No hay datos» de usuarios reales:** es normal en una web nueva y con poco tráfico, no depende del código.
 
 ### 3.2 Matriz de compatibilidad
 
