@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alexisieshnosm.github.io/ud5-bcdf/sitemap.xml
