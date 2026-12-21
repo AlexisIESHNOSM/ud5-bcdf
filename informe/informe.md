@@ -71,7 +71,7 @@ Prioridad: 1 = nivel A (bloquea el acceso), 2 = nivel AA, 3 = mejora recomendabl
 | H03 | Formulario de contacto, campos nombre, correo y teléfono | Sin atributo `autocomplete` | 1.3.5 Identificar el propósito de la entrada | AA | Perceptible | Revisión manual | capturas/h03.png | Personas con discapacidad motora o cognitiva, dislexia o ayudas de escritura | 2 |
 | H04 | Toda la página (`body { min-width: 1100px }`) | Al 400 % hay scroll horizontal y a 320 px se pierde contenido | 1.4.10 Reajuste (Reflow) | AA | Perceptible | Revisión manual (zoom 400 % y 320 px) | capturas/h04.png, h04b.png | Personas con baja visión que amplían y usuarios de móvil | 2 |
 | H05 | Sección «Servicios», tarjetas (`height: 235px; overflow: hidden`) | Con el espaciado de texto del criterio aplicado, el texto se corta | 1.4.12 Espaciado del texto | AA | Perceptible | Revisión manual (Text Spacing) | capturas/h05.png | Personas con baja visión, dislexia o discapacidad cognitiva | 2 |
-| H06 | Formulario de contacto (`setInterval`, js/main.js) | El formulario se vacía automáticamente cada 90 000 ms (90 s) sin aviso ni opción de ajustarlo | 2.2.1 Tiempo ajustable | A | Operable | Revisión manual (2 min sin tocar) | capturas/h06.png, h06b.png | Personas que tardan más en escribir: movilidad reducida, discapacidad cognitiva, baja visión | 1 |
+| H06 | Formulario de contacto (`setInterval`, js/main.js) | El formulario se vacía automáticamente cada 90 000 ms (90 s) sin aviso ni opción de ajustarlo | 2.2.1 Tiempo ajustable | A | Operable | Revisión manual (2 min sin tocar) | capturas/h06.png, capturas/h06b.png | Personas que tardan más en escribir: movilidad reducida, discapacidad cognitiva, baja visión | 1 |
 | H07 | Cabecera, botón de la lupa (`.btn-icono`) | Botón solo con icono, sin texto, `aria-label` ni `title`; NVDA no anuncia ningún nombre | 4.1.2 Nombre, función, valor | A | Robusto | WAVE + axe + Lighthouse + NVDA | capturas/axe-original.png, capturas/h07.png | Usuarios de lector de pantalla y de control por voz | 1 |
 | H08 | `<html>` | Sin atributo `lang` | 3.1.1 Idioma de la página | A | Comprensible | WAVE + axe + Lighthouse | capturas/axe-original.png | Usuarios de lector de pantalla y de traductores automáticos | 1 |
 | H09 | Portada, «Aprende a tocar a cualquier edad» y «Music for everyone» | Texto claro sobre fondo morado: 3,46:1 (#9585ac) y 3,26:1 (#9180a9) sobre #45296e; mínimo 4,5:1. Texto de 18,4 px, no es texto grande | 1.4.3 Contraste (mínimo) | AA | Perceptible | WAVE + axe + Lighthouse + medición manual (WebAIM) | capturas/h09.png, h09b.png | Personas con baja visión, daltonismo o que usan la pantalla al sol | 2 |
@@ -206,14 +206,14 @@ Todos los análisis se han repetido sobre la versión corregida publicada en htt
 | WAVE | 2 errores, 3 errores de contraste, 5 alertas | **0 errores, 0 errores de contraste, 1 alerta** (AIM Score 10/10) | capturas/wave-final.png |
 | axe DevTools | 6 incidencias (1 crítica, 5 graves) | **0 incidencias** | capturas/axe-final.png |
 | Lighthouse (Accesibilidad) | 85 / 100 | **100 / 100** | capturas/lighthouse-final.png |
-| Lighthouse (SEO) | 63 / 100 | 63 / 100 (se corrige en la fase 4) | capturas/lighthouse-final.png |
-| PageSpeed Insights (móvil) | — | Rendimiento 100, Accesibilidad 100, Prácticas recomendadas 100, SEO 63 | capturas/pagespeed-final.png |
+| Lighthouse (SEO) | 63 / 100 | **100 / 100** | capturas/lighthouse-final.png |
+| PageSpeed Insights (móvil) | — | Rendimiento 100, Accesibilidad 100, Prácticas recomendadas 100, SEO 63 (resultado de la medición anterior a la corrección SEO) | capturas/pagespeed-final.png |
 | Validador HTML del W3C | — | Pendiente: el servicio devolvía «503 Service Unavailable» el día de la verificación | — |
 
 **Alertas restantes y por qué no son un fallo:**
 
 - **WAVE, «Possible heading» (1 alerta):** el icono aparece sobre el eslogan «Music for everyone». Es una frase publicitaria dentro de un párrafo, no un título, así que no debe ser un encabezado. Es un falso positivo.
-- **Lighthouse y PageSpeed, SEO 63:** la página mantiene `<meta name="robots" content="noindex, nofollow">`, que bloquea la indexación. No es un problema de accesibilidad y se corrige en la fase 4.
+- **Lighthouse y PageSpeed, SEO:** la página mantenía inicialmente `<meta name="robots" content="noindex, nofollow">`, que bloqueaba la indexación. Se ha eliminado durante la fase 4 y se ha vuelto a comprobar Lighthouse.
 - **axe DevTools:** se ejecutó con el conjunto de reglas WCAG 2.1 AA porque la versión gratuita no permite seleccionar 2.2. Los criterios nuevos de WCAG 2.2 (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7 y 3.3.8) se comprueban a mano en el protocolo manual.
 - **PageSpeed, «No hay datos» de usuarios reales:** es normal en una web nueva y con poco tráfico, no depende del código.
 
@@ -251,48 +251,100 @@ Las diez pruebas de la fase 1 se han repetido sobre la versión publicada, y no 
 
 | Antes | Después | Captura |
 |---|---|---|
-| | 100 | |
+| 63 / 100 | **100 / 100** | capturas/lighthouse-seo-final.png |
+
+La puntuación inicial era de 63/100 porque la página tenía la etiqueta `noindex, nofollow`, que impedía que los buscadores indexaran la página. Para solucionarlo, eliminé esa etiqueta y añadí los elementos básicos de SEO: un título descriptivo, una meta description, una URL canónica y etiquetas Open Graph. También incorporé los datos estructurados y los archivos `robots.txt` y `sitemap.xml`.
 
 ### 4.2 Búsqueda local objetivo
 
-- **Búsqueda elegida:**
-- **Justificación:**
-- **Title:**
-- **Meta description:**
-- **h1:**
+- **Búsqueda elegida:** clases de música en la Macarena, Sevilla.
+- **Justificación:** es una búsqueda local que combina el servicio principal del negocio (clases de música) con su ubicación (la Macarena, Sevilla). Permite orientar la página a personas que buscan una escuela de música en esa zona.
+- **Title:** `Clases de música en la Macarena, Sevilla | Aula Bécquer`
+- **Meta description:** `Escuela de música en la Macarena (Sevilla): clases de guitarra, piano y música para bebés, y grabación en estudio. Reserva tu clase de prueba.`
+- **h1:** `Aula Bécquer: clases de música en la Macarena, Sevilla`
 
 ### 4.3 Datos estructurados (JSON-LD)
 
-```json
+He añadido datos estructurados en formato JSON-LD dentro del `<head>` de la página. He utilizado el tipo `LocalBusiness`, reconocido por Schema.org, para describir el negocio, su dirección, teléfono, página web y horario de apertura.
 
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": "https://alexisIESHNOSM.github.io/ud5-bcdf/#negocio",
+  "name": "Aula Bécquer",
+  "description": "Escuela de música en la Macarena, Sevilla. Clases de guitarra, piano y música para bebés, y grabación en estudio.",
+  "url": "https://alexisIESHNOSM.github.io/ud5-bcdf/",
+  "telephone": "+34954529412",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Calle Castilla, 77",
+    "addressLocality": "Sevilla",
+    "addressRegion": "Andalucía",
+    "addressCountry": "ES"
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "opens": "09:30",
+      "closes": "14:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "opens": "17:30",
+      "closes": "20:30"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Saturday",
+      "opens": "10:00",
+      "closes": "14:00"
+    }
+  ]
+}
 ```
 
-Validado con: (prueba de resultados enriquecidos de Google / validator.schema.org). Captura:
+- **Validado con:** validator.schema.org.
+- **Resultado:** **0 errores**.
+- **Captura:** `capturas/jsonld-validacion.png`.
 
 ### 4.4 robots.txt, sitemap.xml y Open Graph
 
-- robots.txt:
-- sitemap.xml:
-- Etiquetas Open Graph:
-- Nota: en GitHub Pages como proyecto el robots.txt no tiene efecto real, porque los buscadores solo lo leen en la raíz del dominio.
+- **robots.txt:** creado en la raíz del proyecto. Contiene las directivas `User-agent: *` y `Allow: /`, además de la dirección del sitemap mediante la línea `Sitemap: https://alexisIESHNOSM.github.io/ud5-bcdf/sitemap.xml`.
+- **sitemap.xml:** creado en la raíz del proyecto. Incluye la URL pública de la página mediante la etiqueta `<loc>`, para facilitar que los buscadores descubran la dirección.
+- **Etiquetas Open Graph:** añadidas en el `<head>` para controlar cómo se presenta la página cuando se comparte en redes sociales. Se han incluido `og:type`, `og:locale`, `og:site_name`, `og:title`, `og:description`, `og:url` y `og:image`.
 
 ### 4.5 Tabla de solapamiento accesibilidad + SEO
 
 | # | Cambio realizado | Efecto en accesibilidad | Efecto en SEO |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
+| 1 | Añadir `lang="es"` al elemento `<html>` | Permite que los lectores de pantalla identifiquen correctamente el idioma de la página y pronuncien el contenido. | Ayuda a identificar el idioma principal del contenido. |
+| 2 | Convertir los títulos de las tarjetas de servicios en encabezados `<h3>` | Mejora la estructura semántica y permite navegar por los títulos con un lector de pantalla. | Organiza el contenido en una jerarquía clara y facilita que los buscadores comprendan sus secciones. |
+| 3 | Mejorar el texto alternativo de la imagen de la oferta | Permite que las personas que no pueden ver la imagen conozcan la información que contiene. | Aporta contexto sobre la imagen y ayuda a los buscadores a interpretar su contenido. |
+| 4 | Eliminar el ancho mínimo de 1100 px y adaptar la rejilla a pantallas pequeñas | Permite consultar la página con zoom y en dispositivos estrechos sin perder contenido ni necesitar desplazamiento horizontal general. | Mejora la experiencia de uso en móviles, importante para la usabilidad de la página. |
+| 5 | Añadir un título y una meta description descriptivos | Facilita que el título y el resumen de la página comuniquen claramente su contenido antes de entrar en ella. | Ayuda a los buscadores a comprender la temática de la página y puede mejorar la presentación del resultado de búsqueda. |
 
 ---
 
 ## Fase 5 · Vídeo
 
-- **Enlace (Drive, compartido con el profesorado):**
-- Guion resumido:
-  1. Teclado: original vs. corregida (2 barreras)
-  2. Lector de pantalla (2 barreras)
-  3. Barrera que ninguna herramienta detectó y cómo la encontré
-  4. A quién afectaba la barrera más grave y qué cambia ahora
+- **Enlace (Drive, compartido con el profesorado):** pendiente de añadir.
+- **Guion resumido:**
+  1. Teclado: original vs. corregida (2 barreras).
+  2. Lector de pantalla (2 barreras).
+  3. Barrera que ninguna herramienta detectó y cómo la encontré.
+  4. A quién afectaba la barrera más grave y qué cambia ahora.
