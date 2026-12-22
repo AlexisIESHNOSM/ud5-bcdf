@@ -2,7 +2,7 @@
 
 - **Alumno/a:** Alexis Domínguez Castro
 - **Código de control:** UD5-BCDF
-- **URL publicada:** https://alexisIESHNOSM.github.io/ud5-bcdf/
+- **URL publicada:** https://alexisieshnosm.github.io/ud5-bcdf/
 - **Negocio:** Aula Bécquer | Escuela de música en la Macarena, Sevilla
 - **Uso de IA:** He usado IA como tutor para entender criterios WCAG y errores de código. No ha realizado las pruebas, las mediciones ni las capturas.
 
@@ -12,7 +12,7 @@
 
 ### 1.1 Análisis automático
 
-Las tres herramientas se pasaron sobre la versión original publicada (https://alexisIESHNOSM.github.io/ud5-bcdf/), antes de tocar el código.
+Las tres herramientas se pasaron sobre la versión original publicada (https://alexisieshnosm.github.io/ud5-bcdf/), antes de tocar el código.
 
 | Herramienta | Resultado | Qué detecta | Captura |
 |---|---|---|---|
@@ -109,6 +109,7 @@ Cada hallazgo se ha corregido con su propio commit, trabajando sobre la web de l
 | H05 | `fix(H05): tarjetas que crecen con el contenido (1.4.12)` | En `.tarjeta`, `height: 235px; overflow: hidden` pasa a `min-height: 235px` |
 | H04 | `fix(H04): contenido reajustable sin scroll horizontal (1.4.10)` | Eliminados `min-width: 1100px` del `body` y las reglas que forzaban 4 y 3 columnas en `.rejilla` y `.pie`; además, en pantallas estrechas o de poca altura la cabecera deja de ser fija (`position: static`), porque al 400 % tapaba el contenido |
 | H01 | `fix(H01): menú Servicios operable con teclado (2.1.1)` | El `<span>` pasa a `<button>` con `aria-expanded` y `aria-controls`; añadidos el CSS y el JS que abren y cierran el submenú con teclado |
+| HTML | `fix(html): output del presupuesto fuera del label para validar en el W3C` | El `<output>` del presupuesto pasa de estar dentro del `<label>` a ir a su lado, en un `<div>`, porque HTML no admite un `<output>` dentro de un `<label for>`. Es un error de validez, no una barrera de accesibilidad |
 
 ### 2.2 Las 3 correcciones más importantes
 
@@ -199,18 +200,20 @@ setInterval(function () {
 
 ### 3.1 Test externos sobre la versión publicada
 
-Todos los análisis se han repetido sobre la versión corregida publicada en https://alexisIESHNOSM.github.io/ud5-bcdf/.
+Todos los análisis se han repetido sobre la versión corregida publicada en https://alexisieshnosm.github.io/ud5-bcdf/.
 
 | Herramienta | Resultado inicial | Resultado final | Captura |
 |---|---|---|---|
 | WAVE | 2 errores, 3 errores de contraste, 5 alertas | **0 errores, 0 errores de contraste, 1 alerta** (AIM Score 10/10) | capturas/wave-final.png |
 | axe DevTools | 6 incidencias (1 crítica, 5 graves) | **0 incidencias** | capturas/axe-final.png |
 | Lighthouse (Accesibilidad) | 85 / 100 | **100 / 100** | capturas/lighthouse-final.png |
-| Lighthouse (SEO) | 63 / 100 | **100 / 100** | capturas/lighthouse-final.png |
+| Lighthouse (SEO) | 63 / 100 | **100 / 100** (tras la fase 4) | capturas/lighthouse-seo-final.png |
 | PageSpeed Insights (móvil) | — | Rendimiento 100, Accesibilidad 100, Prácticas recomendadas 100, SEO 63 (resultado de la medición anterior a la corrección SEO) | capturas/pagespeed-final.png |
-| Validador HTML del W3C | — | Pendiente: el servicio devolvía «503 Service Unavailable» el día de la verificación | — |
+| Validador HTML del W3C (Nu Html Checker) | **1 error** (`<output>` dentro de `<label>`, línea 263) | **0 errores** | capturas/w3c-inicial.png, capturas/w3c-final.png |
 
 **Alertas restantes y por qué no son un fallo:**
+
+- **Validador HTML:** validator.w3.org y validator.nu devolvían «503» y «502» el día de la verificación, así que se usó validator.unl.edu, una instancia del Nu Html Checker alojada por la Universidad de Nebraska–Lincoln. El error detectado (`<output>` dentro de un `<label for>`) no es una barrera de accesibilidad, solo un error de validez, y se corrigió con el commit `fix(html)` de la tabla 2.1.
 
 - **WAVE, «Possible heading» (1 alerta):** el icono aparece sobre el eslogan «Music for everyone». Es una frase publicitaria dentro de un párrafo, no un título, así que no debe ser un encabezado. Es un falso positivo.
 - **Lighthouse y PageSpeed, SEO:** la página mantenía inicialmente `<meta name="robots" content="noindex, nofollow">`, que bloqueaba la indexación. Se ha eliminado durante la fase 4 y se ha vuelto a comprobar Lighthouse.
@@ -253,7 +256,13 @@ Las diez pruebas de la fase 1 se han repetido sobre la versión publicada, y no 
 |---|---|---|
 | 63 / 100 | **100 / 100** | capturas/lighthouse-seo-final.png |
 
-La puntuación inicial era de 63/100 porque la página tenía la etiqueta `noindex, nofollow`, que impedía que los buscadores indexaran la página. Para solucionarlo, eliminé esa etiqueta y añadí los elementos básicos de SEO: un título descriptivo, una meta description, una URL canónica y etiquetas Open Graph. También incorporé los datos estructurados y los archivos `robots.txt` y `sitemap.xml`.
+La puntuación inicial era de 63/100 porque la página tenía la etiqueta `noindex, nofollow`, que impedía que los buscadores indexaran la página. Para solucionarlo, eliminé esa etiqueta y añadí los elementos básicos de SEO, cada uno en su commit:
+
+- Eliminación de `noindex, nofollow` (`fix(SEO-01)`).
+- `title`, `meta description` y `h1` orientados a la búsqueda elegida (4.2).
+- `canonical` y etiquetas Open Graph (4.4).
+- Datos estructurados JSON-LD de tipo `LocalBusiness` (4.3).
+- `robots.txt` y `sitemap.xml` en la raíz (4.4). un título descriptivo, una meta description, una URL canónica y etiquetas Open Graph. También incorporé los datos estructurados y los archivos `robots.txt` y `sitemap.xml`.
 
 ### 4.2 Búsqueda local objetivo
 
@@ -271,10 +280,10 @@ He añadido datos estructurados en formato JSON-LD dentro del `<head>` de la pá
 {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "@id": "https://alexisIESHNOSM.github.io/ud5-bcdf/#negocio",
+  "@id": "https://alexisieshnosm.github.io/ud5-bcdf/#negocio",
   "name": "Aula Bécquer",
   "description": "Escuela de música en la Macarena, Sevilla. Clases de guitarra, piano y música para bebés, y grabación en estudio.",
-  "url": "https://alexisIESHNOSM.github.io/ud5-bcdf/",
+  "url": "https://alexisieshnosm.github.io/ud5-bcdf/",
   "telephone": "+34954529412",
   "address": {
     "@type": "PostalAddress",
@@ -324,9 +333,10 @@ He añadido datos estructurados en formato JSON-LD dentro del `<head>` de la pá
 
 ### 4.4 robots.txt, sitemap.xml y Open Graph
 
-- **robots.txt:** creado en la raíz del proyecto. Contiene las directivas `User-agent: *` y `Allow: /`, además de la dirección del sitemap mediante la línea `Sitemap: https://alexisIESHNOSM.github.io/ud5-bcdf/sitemap.xml`.
+- **robots.txt:** creado en la raíz del proyecto. Contiene las directivas `User-agent: *` y `Allow: /`, además de la dirección del sitemap mediante la línea `Sitemap: https://alexisieshnosm.github.io/ud5-bcdf/sitemap.xml`.
 - **sitemap.xml:** creado en la raíz del proyecto. Incluye la URL pública de la página mediante la etiqueta `<loc>`, para facilitar que los buscadores descubran la dirección.
 - **Etiquetas Open Graph:** añadidas en el `<head>` para controlar cómo se presenta la página cuando se comparte en redes sociales. Se han incluido `og:type`, `og:locale`, `og:site_name`, `og:title`, `og:description`, `og:url` y `og:image`.
+- **Nota:** como la web está publicada en GitHub Pages dentro de un subdirectorio (`/ud5-bcdf/`), el `robots.txt` no tiene efecto real, porque los buscadores solo lo leen en la raíz del dominio. Se ha creado igualmente para aprender a hacerlo.
 
 ### 4.5 Tabla de solapamiento accesibilidad + SEO
 
@@ -343,8 +353,14 @@ He añadido datos estructurados en formato JSON-LD dentro del `<head>` de la pá
 ## Fase 5 · Vídeo
 
 - **Enlace (Drive, compartido con el profesorado):** pendiente de añadir.
-- **Guion resumido:**
-  1. Teclado: original vs. corregida (2 barreras).
-  2. Lector de pantalla (2 barreras).
-  3. Barrera que ninguna herramienta detectó y cómo la encontré.
-  4. A quién afectaba la barrera más grave y qué cambia ahora.
+- **Duración:** pendiente (objetivo: 2 o 3 minutos).
+- **Se ve en pantalla:** la URL de la web y el pie con el código UD5-BCDF.
+
+### Guion y barreras elegidas
+
+| Punto | Qué se muestra | Barrera(s) | Criterio |
+|---|---|---|---|
+| 1. Teclado, original y corregida | Tab por el menú y por el formulario | H01 (menú «Servicios») y H06 (formulario que se vacía solo) | 2.1.1 y 2.2.1 |
+| 2. Lector de pantalla, original y corregida | NVDA con el Visor de voz: botón de la lupa y lista de encabezados | H07 (lupa sin nombre) y H11 (títulos que no eran encabezados) | 4.1.2 y 1.3.1 |
+| 3. Barrera que ninguna herramienta detectó | Imagen de «Oferta del mes» con NVDA y DevTools | H10 (`alt` que no describe la imagen) | 1.1.1 |
+| 4. Cierre | La barrera más grave y a quién afectaba | H01 (menú «Servicios») | 2.1.1 |
